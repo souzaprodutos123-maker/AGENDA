@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agenda FLEX - Painel ADM</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    body {
+      background-color: #0b0f14;
+      color: #e8f0f7;
+    }
+    .card {
+      background-color: #121820;
+      border: 1px solid #1e2a36;
+    }
+    .card-title, .form-label {
+      color: #e8f0f7 !important;
+    }
+    .form-control, .form-select {
+      background-color: #0d131a;
+      border: 1px solid #1e2a36;
+      color: #e8f0f7;
+    }
+    .form-control::placeholder {
+      color: #9fb3c8;
+    }
+    .table-dark thead th {
+      background-color: #0f1620;
+    }
+    .table-dark tbody tr:hover {
+      background-color: #1a232f;
+    }
+    /* Cores das prioridades */
+    .badge-prioridade-baixa {
+        background-color: #198754;
+        color: white;
+    }
+    .badge-prioridade-media {
+        background-color: #ffc107;
+        color: black;
+    }
+    .badge-prioridade-alta {
+        background-color: #dc3545;
+        color: white;
+    }
+    .concluida {
+        text-decoration: line-through;
+        color: #9fb3c8 !important;
+    }
+    .logo-img {
+        max-height: 40px;
+        margin-right: 10px;
+    }
+    .tab-content .tab-pane {
+        display: none;
+    }
+    .tab-content .tab-pane.active {
+        display: block;
+    }
+    .nav-tabs .nav-link.active {
+        background-color: #1a232f;
+        border-color: #1e2a36;
+    }
+    .mensagem-objetivo {
+        background-color: #1a232f;
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid #1e2a36;
+        margin-bottom: 15px;
+    }
+    .mensagem-objetivo h5 {
+        color: #e8f0f7;
+        margin-bottom: 5px;
+    }
+    .mensagem-objetivo p {
+        color: #9fb3c8;
+    }
+  </style>
+</head>
+<body>
+<div class="container mt-4">
+  <header class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex align-items-center">
+      <img src="/FLEX.jpg" alt="Logo FLEX" class="logo-img">
+      <h1 class="text-white mb-0">Painel de Administração</h1>
+    </div>
+    <div>
+      <button class="btn btn-outline-primary" id="logout">Sair</button>
+    </div>
+  </header>
+
+  <main class="row g-3">
+    <section class="col-md-12">
+      <div class="card p-3">
+        <h2 class="card-title">Setores</h2>
+        <ul class="nav nav-tabs card-header-tabs mb-3" id="myTabLists" role="tablist">
+          <li class="nav-item"><a class="nav-link active" id="objetivos-tab" data-bs-toggle="tab" href="#objetivos-pane" role="tab">Objetivos</a></li>
+          <li class="nav-item"><a class="nav-link" id="os-tab" data-bs-toggle="tab" href="#os-pane" role="tab">Ordem de Serviço</a></li>
+          <li class="nav-item"><a class="nav-link" id="almoxarifado-tab" data-bs-toggle="tab" href="#almoxarifado-pane" role="tab">Almoxarifado</a></li>
+          <li class="nav-item"><a class="nav-link" id="producao-tab" data-bs-toggle="tab" href="#producao-pane" role="tab">Produção</a></li>
+          <li class="nav-item"><a class="nav-link" id="pcp-tab" data-bs-toggle="tab" href="#pcp-pane" role="tab">PCP</a></li>
+          <li class="nav-item"><a class="nav-link" id="expedicao-tab" data-bs-toggle="tab" href="#expedicao-pane" role="tab">Expedição</a></li>
+          <li class="nav-item"><a class="nav-link" id="requisicoes-tab" data-bs-toggle="tab" href="#requisicoes-pane" role="tab">Requisições</a></li>
+          <li class="nav-item"><a class="nav-link" id="mapa-pedidos-tab" data-bs-toggle="tab" href="#mapa-pedidos-pane" role="tab">Mapa de Pedidos</a></li>
+        </ul>
+        <div class="tab-content" id="myTabContent">
+          <div class="tab-pane fade show active" id="objetivos-pane" role="tabpanel">
+            <h4 class="card-title">Novo Objetivo ou Comunicado</h4>
+            <form id="objetivos-form" autocomplete="off" class="mb-4">
+                <div class="mb-3"><input id="objetivos_titulo" name="titulo" class="form-control" placeholder="Título do Objetivo" required /></div>
+                <div class="mb-3"><textarea id="objetivos_descricao" name="descricao" rows="3" class="form-control" placeholder="Descreva o objetivo ou comunicado..."></textarea></div>
+                <button class="btn btn-primary" type="submit">Publicar</button>
+            </form>
+            <h4 class="card-title mt-4">Histórico de Objetivos</h4>
+            <div id="lista-objetivos"></div>
+          </div>
+          
+          <div class="tab-pane fade" id="os-pane" role="tabpanel">
+            <h4 class="card-title">O.S. Liberadas</h4>
+            <div class="table-responsive">
+              <table class="table table-dark table-hover">
+                <thead><tr><th>Nº O.S.</th><th>Cliente</th><th>Técnico</th><th>Status</th><th>Ações</th></tr></thead>
+                <tbody id="lista-os"><tr><td colspan="5" class="text-white text-center">Carregando...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="almoxarifado-pane" role="tabpanel">
+            <h4 class="card-title">Estoque</h4>
+            <div class="table-responsive">
+              <table class="table table-dark table-hover">
+                <thead><tr><th>Item</th><th>Quantidade</th><th>Responsável</th><th>Data</th></tr></thead>
+                <tbody id="lista-almoxarifado"><tr><td colspan="4" class="text-white text-center">Carregando...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          
+          <div class="tab-pane fade" id="producao-pane" role="tabpanel">
+            <h4 class="card-title">Acompanhamento de Produção</h4>
+            <div class="table-responsive">
+              <table class="table table-dark table-hover">
+                <thead><tr><th>Nº do Lote</th><th>Produto</th><th>Status</th><th>Data</th></tr></thead>
+                <tbody id="lista-producao"><tr><td colspan="4" class="text-white text-center">Carregando...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="pcp-pane" role="tabpanel">
+            <h4 class="card-title">Programação Ativa</h4>
+            <div class="table-responsive">
+              <table class="table table-dark table-hover">
+                <thead><tr><th>Ordem</th><th>Produto</th><th>Quantidade</th><th>Status</th><th>Data Entrega</th></tr></thead>
+                <tbody id="lista-pcp"><tr><td colspan="5" class="text-white text-center">Carregando...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="expedicao-pane" role="tabpanel">
+            <h4 class="card-title">Envios em Andamento</h4>
+            <div class="table-responsive">
+              <table class="table table-dark table-hover">
+                <thead><tr><th>Nº do Pedido</th><th>Cliente</th><th>Status</th><th>Transportadora</th><th>Data Saída</th></tr></thead>
+                <tbody id="lista-expedicao"><tr><td colspan="5" class="text-white text-center">Carregando...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tab-pane fade" id="requisicoes-pane" role="tabpanel">
+            <h4 class="card-title">Requisições Pendentes</h4>
+            <div class="table-responsive">
+              <table class="table table-dark table-hover">
+                <thead><tr><th>Solicitante</th><th>Item</th><th>Quantidade</th><th>Status</th><th>Data</th></tr></thead>
+                <tbody id="lista-requisicoes"><tr><td colspan="5" class="text-white text-center">Carregando...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          
+          <div class="tab-pane fade" id="mapa-pedidos-pane" role="tabpanel">
+            <h4 class="card-title">Pedidos Ativos</h4>
+            <div class="table-responsive">
+              <table class="table table-dark table-hover">
+                <thead><tr><th>Nº do Pedido</th><th>Cliente</th><th>Produto</th><th>Quantidade</th><th>Status</th></tr></thead>
+                <tbody id="lista-mapa-pedidos"><tr><td colspan="5" class="text-white text-center">Carregando...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const userRole = sessionStorage.getItem('userRole');
+    if (userRole !== 'ADM') {
+        window.location.href = '/login.html';
+    }
+
+    const API_OS = '/api/os';
+    const API_ALMOXARIFADO = '/api/almoxarifado';
+    const API_PRODUCAO = '/api/producao';
+    const API_PCP = '/api/pcp_programacao';
+    const API_EXPEDICAO = '/api/expedicao';
+    const API_REQUISICOES = '/api/requisicoes';
+    const API_MAPA_PEDIDOS = '/api/mapa_pedidos';
+    const API_OBJETIVOS = '/api/objetivos';
+
+    let osList = [];
+    let almoxarifadoList = [];
+    let producaoList = [];
+    let pcpList = [];
+    let expedicaoList = [];
+    let requisicoesList = [];
+    let mapaPedidosList = [];
+    let objetivosList = [];
+
+    const el = (sel) => document.querySelector(sel);
+    const formatDate = (iso) => { 
+      if(!iso) return ''; 
+      const d = new Date(iso); 
+      return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); 
+    }
+
+    // Funções de renderização de tabelas
+    function renderTable(tbodySel, list, headers) {
+        const tbody = el(tbodySel);
+        tbody.innerHTML = '';
+        if (list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="${headers.length + 1}" class="text-white text-center">Nenhum dado encontrado.</td></tr>`;
+            return;
+        }
+        list.forEach(item => {
+            const tr = document.createElement('tr');
+            let innerHTML = '';
+            headers.forEach(header => {
+                let value = item[header.field] || 'N/A';
+                if (header.type === 'date') {
+                    value = formatDate(value);
+                }
+                innerHTML += `<td>${value}</td>`;
+            });
+            // Adicionar botão de exclusão
+            innerHTML += `<td><button class="btn btn-sm btn-outline-danger" data-id="${item.id}" data-api="${header.api}"><i class="bi bi-trash3-fill"></i></button></td>`;
+            tr.innerHTML = innerHTML;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderObjetivos(list) {
+        const container = el('#lista-objetivos');
+        container.innerHTML = '';
+        if (list.length === 0) {
+            container.innerHTML = '<p class="text-center text-secondary">Nenhum objetivo publicado.</p>';
+            return;
+        }
+        list.forEach(obj => {
+            const div = document.createElement('div');
+            div.className = 'mensagem-objetivo';
+            div.innerHTML = `
+                <h5>${obj.titulo}</h5>
+                <p>${obj.descricao}</p>
+                <small class="text-muted">Publicado em: ${formatDate(obj.data_criacao)}</small>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    async function loadData() {
+        try {
+            const [resOS, resAlmoxarifado, resProducao, resPCP, resExpedicao, resRequisicoes, resMapaPedidos, resObjetivos] = await Promise.all([
+                fetch(API_OS),
+                fetch(API_ALMOXARIFADO),
+                fetch(API_PRODUCAO),
+                fetch(API_PCP),
+                fetch(API_EXPEDICAO),
+                fetch(API_REQUISICOES),
+                fetch(API_MAPA_PEDIDOS),
+                fetch(API_OBJETIVOS),
+            ]);
+            osList = await resOS.json();
+            almoxarifadoList = await resAlmoxarifado.json();
+            producaoList = await resProducao.json();
+            pcpList = await resPCP.json();
+            expedicaoList = await resExpedicao.json();
+            requisicoesList = await resRequisicoes.json();
+            mapaPedidosList = await resMapaPedidos.json();
+            objetivosList = await resObjetivos.json();
+            renderAll();
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function renderAll() {
+        renderObjetivos(objetivosList);
+        renderTable('#lista-os', osList, [{ field: 'numero_os' }, { field: 'cliente' }, { field: 'tecnico' }, { field: 'status' }]);
+        renderTable('#lista-almoxarifado', almoxarifadoList, [{ field: 'item' }, { field: 'quantidade' }, { field: 'responsavel' }, { field: 'data_registro', type: 'date' }]);
+        renderTable('#lista-producao', producaoList, [{ field: 'lote' }, { field: 'produto' }, { field: 'status' }, { field: 'data_producao', type: 'date' }]);
+        renderTable('#lista-pcp', pcpList, [{ field: 'ordem_producao' }, { field: 'produto' }, { field: 'quantidade' }, { field: 'status' }, { field: 'data_entrega_prevista', type: 'date' }]);
+        renderTable('#lista-expedicao', expedicaoList, [{ field: 'numero_pedido' }, { field: 'cliente' }, { field: 'status_envio' }, { field: 'transportadora' }, { field: 'data_saida', type: 'date' }]);
+        renderTable('#lista-requisicoes', requisicoesList, [{ field: 'solicitante' }, { field: 'item' }, { field: 'quantidade' }, { field: 'status' }, { field: 'data_solicitacao', type: 'date' }]);
+        renderTable('#lista-mapa-pedidos', mapaPedidosList, [{ field: 'numero_pedido' }, { field: 'cliente' }, { field: 'produto' }, { field: 'quantidade' }, { field: 'status_pedido' }]);
+    }
+
+    // Formulário de Objetivos
+    el('#objetivos-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            titulo: el('#objetivos_titulo').value.trim(),
+            descricao: el('#objetivos_descricao').value.trim(),
+        };
+        await fetch(API_OBJETIVOS, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        await loadData();
+        el('#objetivos-form').reset();
+    });
+
+    // Exclusão de dados (melhoria)
+    document.addEventListener('click', async (ev) => {
+        const btn = ev.target.closest('button[data-api]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        const api = btn.getAttribute('data-api');
+        
+        if (confirm('Tem certeza que deseja excluir este item?')) {
+            await fetch(`${api}/${id}`, { method: 'DELETE' });
+            await loadData();
+        }
+    });
+
+    // Logout
+    el('#logout').addEventListener('click', () => {
+        sessionStorage.clear();
+        window.location.href = '/login.html';
+    });
+
+    // Inicialização
+    loadData();
+</script>
+</body>
+</html>
