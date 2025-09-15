@@ -6,8 +6,10 @@ const bodyParser = require('body-parser');
 const { Pool } = require('pg');
 
 let connectionConfig;
+let pool;
+let usersFilePath;
 
-// Se o DATABASE_URL existir (ambiente Render), use o banco de dados
+// Configuração para ambiente Render (com banco de dados)
 if (process.env.DATABASE_URL) {
     connectionConfig = {
         connectionString: process.env.DATABASE_URL,
@@ -15,63 +17,9 @@ if (process.env.DATABASE_URL) {
             rejectUnauthorized: false
         }
     };
-} else {
-    // Se não (ambiente local), use um método de armazenamento local
-    console.log("Aviso: Ambiente local. A API de usuários funcionará com o arquivo users.json.");
-    
-    // Esta parte do código vai salvar os usuários em um arquivo local para o teste
-    const usersFile = path.join(__dirname, 'public', 'users.json');
+    pool = new Pool(connectionConfig);
 
-    // Rota de Cadastro de Usuário (para o curl em ambiente local)
-    app.post('/api/users', async (req, res) => {
-        const { login, senha, role } = req.body;
-        try {
-            const data = await fs.readFile(usersFile, 'utf8');
-            const users = JSON.parse(data);
-            if (users.find(u => u.login === login)) {
-                return res.status(409).json({ message: 'Usuário já existe.' });
-            }
-            const newUser = { login, senha, role };
-            users.push(newUser);
-            await fs.writeFile(usersFile, JSON.stringify(users, null, 2), 'utf8');
-            res.status(201).json({ message: 'Usuário criado com sucesso.' });
-        } catch (err) {
-            if (err.code === 'ENOENT') {
-                const users = [{ login, senha, role }];
-                await fs.writeFile(usersFile, JSON.stringify(users, null, 2), 'utf8');
-                return res.status(201).json({ message: 'Arquivo de usuários criado e usuário adicionado.' });
-            }
-            res.status(500).json({ message: 'Erro no servidor.' });
-        }
-    });
-
-    // Rota de Login (para o ambiente local)
-    app.post('/api/login', async (req, res) => {
-        const { login, senha } = req.body;
-        try {
-            const data = await fs.readFile(usersFile, 'utf8');
-            const users = JSON.parse(data);
-            const user = users.find(u => u.login === login && u.senha === senha);
-            if (user) {
-                res.json({ role: user.role, message: 'Login bem-sucedido.' });
-            } else {
-                res.status(401).json({ message: 'Login ou senha incorretos.' });
-            }
-        } catch (err) {
-            res.status(500).json({ message: 'Erro no servidor.' });
-        }
-    });
-}
-
-// Aponte para a pasta 'public' para servir arquivos estáticos
-app.use(express.static(path.join(__dirname, 'public')));
-app.use(bodyParser.json());
-
-// Se o ambiente for Render, use a conexão com o banco de dados
-if (connectionConfig) {
-    const pool = new Pool(connectionConfig);
-
-    // Rota de Login usando o banco de dados (Render)
+    // Rota de Login usando o banco de dados
     app.post('/api/login', async (req, res) => {
         const { login, senha } = req.body;
         try {
@@ -89,7 +37,7 @@ if (connectionConfig) {
         }
     });
 
-    // Rota de Cadastro de Usuário (para o curl na Render)
+    // Rota de Cadastro de Usuário (usando o banco de dados)
     app.post('/api/users', async (req, res) => {
         const { login, senha, role } = req.body;
         try {
@@ -107,7 +55,70 @@ if (connectionConfig) {
             res.status(500).json({ message: 'Erro no servidor.' });
         }
     });
+
+    // NOVA ROTA: Rota para ler todos os usuários (GET)
+    app.get('/api/users', async (req, res) => {
+        try {
+            const client = await pool.connect();
+            const result = await client.query('SELECT login, role FROM users');
+            client.release();
+            res.json(result.rows);
+        } catch (err) {
+            console.error('Erro ao obter usuários:', err);
+            res.status(500).json({ message: 'Erro no servidor.' });
+        }
+    });
 }
+// Configuração para ambiente local (usando arquivos JSON)
+else {
+    usersFilePath = path.join(__dirname, 'public', 'users.json');
+
+    app.post('/api/login', async (req, res) => {
+        const { login, senha } = req.body;
+        try {
+            const data = await fs.readFile(usersFilePath, 'utf8');
+            const users = JSON.parse(data);
+            const user = users.find(u => u.login === login && u.senha === senha);
+            if (user) {
+                res.json({ role: user.role, message: 'Login bem-sucedido.' });
+            } else {
+                res.status(401).json({ message: 'Login ou senha incorretos.' });
+            }
+        } catch (err) {
+            res.status(500).json({ message: 'Erro no servidor.' });
+        }
+    });
+
+    app.post('/api/users', async (req, res) => {
+        const { login, senha, role } = req.body;
+        try {
+            const data = await fs.readFile(usersFilePath, 'utf8').catch(() => '[]');
+            const users = JSON.parse(data);
+            if (users.find(u => u.login === login)) {
+                return res.status(409).json({ message: 'Usuário já existe.' });
+            }
+            const newUser = { login, senha, role };
+            users.push(newUser);
+            await fs.writeFile(usersFilePath, JSON.stringify(users, null, 2), 'utf8');
+            res.status(201).json({ message: 'Usuário criado com sucesso.' });
+        } catch (err) {
+            res.status(500).json({ message: 'Erro no servidor.' });
+        }
+    });
+
+    app.get('/api/users', async (req, res) => {
+        try {
+            const data = await fs.readFile(usersFilePath, 'utf8').catch(() => '[]');
+            res.json(JSON.parse(data));
+        } catch (err) {
+            res.status(500).json({ message: 'Erro no servidor.' });
+        }
+    });
+}
+
+// Aponte para a pasta 'public' para servir arquivos estáticos
+app.use(express.static(path.join(__dirname, 'public')));
+app.use(bodyParser.json());
 
 // Funções para manipular os arquivos JSON
 const dataFiles = {
